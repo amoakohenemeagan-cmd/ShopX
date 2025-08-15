@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopX - Computer Accessories Store</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-laptop"></i>
+                <span>ShopX</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#" class="nav-link" onclick="showSection('home')">Home</a>
+                <a href="#" class="nav-link" onclick="showSection('products')">Products</a>
+                <a href="#" class="nav-link" onclick="showSection('categories')">Categories</a>
+                <div class="nav-user-actions">
+                    <div class="cart-icon" onclick="showSection('cart')">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </div>
+                    <div class="auth-buttons" id="authButtons">
+                        <button class="btn-login" onclick="showSection('login')">Login</button>
+                        <button class="btn-register" onclick="showSection('register')">Register</button>
+                    </div>
+                    <div class="user-menu" id="userMenu" style="display: none;">
+                        <span id="userName"></span>
+                        <button class="btn-profile" onclick="showSection('profile')">Profile</button>
+                        <button class="btn-logout" onclick="logout()">Logout</button>
+                        <button class="btn-admin" id="adminBtn" onclick="showSection('admin')" style="display: none;">Admin</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Home Section -->
+        <section id="home" class="section active">
+            <div class="hero">
+                <div class="hero-content">
+                    <h1>Welcome to ShopX</h1>
+                    <p>Your one-stop shop for premium computer accessories</p>
+                    <button class="btn-primary" onclick="showSection('products')">Shop Now</button>
+                </div>
+            </div>
+            
+            <div class="featured-products">
+                <h2>Featured Products</h2>
+                <div class="products-grid" id="featuredProductsGrid">
+                    <!-- Featured products will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Products Section -->
+        <section id="products" class="section">
+            <div class="products-header">
+                <h2>All Products</h2>
+                <div class="filters">
+                    <select id="categoryFilter" onchange="filterProducts()">
+                        <option value="">All Categories</option>
+                    </select>
+                    <input type="text" id="searchInput" placeholder="Search products..." oninput="searchProducts()">
+                </div>
+            </div>
+            <div class="products-grid" id="productsGrid">
+                <!-- Products will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Categories Section -->
+        <section id="categories" class="section">
+            <h2>Product Categories</h2>
+            <div class="categories-grid" id="categoriesGrid">
+                <!-- Categories will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Shopping Cart Section -->
+        <section id="cart" class="section">
+            <h2>Shopping Cart</h2>
+            <div class="cart-container">
+                <div class="cart-items" id="cartItems">
+                    <!-- Cart items will be loaded here -->
+                </div>
+                <div class="cart-summary">
+                    <h3>Order Summary</h3>
+                    <div class="summary-line">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">$0.00</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Tax (10%):</span>
+                        <span id="tax">$0.00</span>
+                    </div>
+                    <div class="summary-line total">
+                        <span>Total:</span>
+                        <span id="total">$0.00</span>
+                    </div>
+                    <button class="btn-primary checkout-btn" onclick="showSection('checkout')">Proceed to Checkout</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Checkout Section -->
+        <section id="checkout" class="section">
+            <h2>Checkout</h2>
+            <div class="checkout-container">
+                <form id="checkoutForm" class="checkout-form">
+                    <div class="form-section">
+                        <h3>Shipping Information</h3>
+                        <div class="form-group">
+                            <input type="text" id="fullName" placeholder="Full Name" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" id="email" placeholder="Email" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="address" placeholder="Address" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <input type="text" id="city" placeholder="City" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="text" id="zipCode" placeholder="ZIP Code" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>Payment Information</h3>
+                        <div class="form-group">
+                            <input type="text" id="cardNumber" placeholder="Card Number" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <input type="text" id="expiryDate" placeholder="MM/YY" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="text" id="cvv" placeholder="CVV" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-summary-checkout">
+                        <h3>Order Summary</h3>
+                        <div id="checkoutItems"></div>
+                        <div class="checkout-total">
+                            <strong>Total: <span id="checkoutTotal">$0.00</span></strong>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Place Order</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Login Section -->
+        <section id="login" class="section">
+            <div class="auth-container">
+                <h2>Login</h2>
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <input type="email" id="loginEmail" placeholder="Email" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="loginPassword" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Login</button>
+                </form>
+                <p>Don't have an account? <a href="#" onclick="showSection('register')">Register here</a></p>
+            </div>
+        </section>
+
+        <!-- Register Section -->
+        <section id="register" class="section">
+            <div class="auth-container">
+                <h2>Register</h2>
+                <form id="registerForm" class="auth-form">
+                    <div class="form-group">
+                        <input type="text" id="registerName" placeholder="Full Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="registerEmail" placeholder="Email" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="registerPassword" placeholder="Password" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Register</button>
+                </form>
+                <p>Already have an account? <a href="#" onclick="showSection('login')">Login here</a></p>
+            </div>
+        </section>
+
+        <!-- Admin Section -->
+        <section id="admin" class="section">
+            <div class="admin-container">
+                <h2>Admin Panel</h2>
+                <div class="admin-tabs">
+                    <button class="tab-btn active" onclick="showAdminTab('dashboard')">Dashboard</button>
+                    <button class="tab-btn" onclick="showAdminTab('products')">Manage Products</button>
+                    <button class="tab-btn" onclick="showAdminTab('categories')">Manage Categories</button>
+                    <button class="tab-btn" onclick="showAdminTab('orders')">Manage Orders</button>
+                    <button class="tab-btn" onclick="showAdminTab('users')">Manage Users</button>
+                </div>
+                
+                <!-- Admin Dashboard -->
+                <div id="adminDashboard" class="admin-tab active">
+                    <div class="dashboard-container">
+                        <!-- Dashboard Header -->
+                        <div class="dashboard-header">
+                            <h3><i class="fas fa-chart-line"></i> Admin Dashboard</h3>
+                            <div class="dashboard-date">
+                                <span id="dashboardDate"></span>
+                            </div>
+                        </div>
+
+                        <!-- Key Metrics Cards -->
+                        <div class="metrics-grid">
+                            <div class="metric-card revenue">
+                                <div class="metric-icon">
+                                    <i class="fas fa-dollar-sign"></i>
+                                </div>
+                                <div class="metric-content">
+                                    <h4>Total Revenue</h4>
+                                    <span class="metric-value" id="totalRevenue">$0.00</span>
+                                    <span class="metric-change" id="revenueChange">+0%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card orders">
+                                <div class="metric-icon">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                                <div class="metric-content">
+                                    <h4>Total Orders</h4>
+                                    <span class="metric-value" id="totalOrders">0</span>
+                                    <span class="metric-change" id="ordersChange">+0%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card users">
+                                <div class="metric-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="metric-content">
+                                    <h4>Total Users</h4>
+                                    <span class="metric-value" id="totalUsers">0</span>
+                                    <span class="metric-change" id="usersChange">+0%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card products">
+                                <div class="metric-icon">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                                <div class="metric-content">
+                                    <h4>Total Products</h4>
+                                    <span class="metric-value" id="totalProducts">0</span>
+                                    <span class="metric-change" id="productsChange">+0%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Charts and Analytics Section -->
+                        <div class="analytics-section">
+                            <div class="analytics-grid">
+                                <!-- Sales Chart -->
+                                <div class="chart-container">
+                                    <h4><i class="fas fa-chart-bar"></i> Sales Overview</h4>
+                                    <div class="chart-placeholder" id="salesChart">
+                                        <canvas id="salesChartCanvas" width="400" height="200"></canvas>
+                                    </div>
+                                </div>
+                                
+                                <!-- Top Products -->
+                                <div class="top-items">
+                                    <h4><i class="fas fa-star"></i> Top Selling Products</h4>
+                                    <div id="topProducts" class="top-items-list">
+                                        <!-- Top products will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Recent Activity -->
+                            <div class="recent-activity">
+                                <h4><i class="fas fa-clock"></i> Recent Activity</h4>
+                                <div id="recentActivity" class="activity-list">
+                                    <!-- Recent activities will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="quick-actions">
+                            <h4><i class="fas fa-bolt"></i> Quick Actions</h4>
+                            <div class="action-buttons">
+                                <button class="action-btn" onclick="showAddProductModal()">
+                                    <i class="fas fa-plus"></i> Add Product
+                                </button>
+                                <button class="action-btn" onclick="showAddCategoryModal()">
+                                    <i class="fas fa-tags"></i> Add Category
+                                </button>
+                                <button class="action-btn" onclick="exportData()">
+                                    <i class="fas fa-download"></i> Export Data
+                                </button>
+                                <button class="action-btn" onclick="generateReport()">
+                                    <i class="fas fa-file-alt"></i> Generate Report
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Low Stock Alert -->
+                        <div class="low-stock-alert">
+                            <h4><i class="fas fa-exclamation-triangle"></i> Low Stock Alert</h4>
+                            <div id="lowStockItems" class="alert-items">
+                                <!-- Low stock items will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product Management -->
+                <div id="adminProducts" class="admin-tab">
+                    <div class="admin-header">
+                        <h3>Product Management</h3>
+                        <button class="btn-primary" onclick="showAddProductForm()">Add New Product</button>
+                    </div>
+                    
+                    <div class="admin-products-list" id="adminProductsList">
+                        <!-- Admin products list will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Category Management -->
+                <div id="adminCategories" class="admin-tab">
+                    <div class="admin-header">
+                        <h3>Category Management</h3>
+                        <button class="btn-primary" onclick="showAddCategoryForm()">Add New Category</button>
+                    </div>
+                    
+                    <div class="admin-categories-list" id="adminCategoriesList">
+                        <!-- Admin categories list will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Orders Management -->
+                <div id="adminOrders" class="admin-tab">
+                    <div class="admin-header">
+                        <h3>Orders Management</h3>
+                        <div class="orders-filters">
+                            <select id="adminOrderStatusFilter" onchange="filterAdminOrders()">
+                                <option value="all">All Orders</option>
+                                <option value="confirmed">Confirmed</option>
+                                <option value="shipped">Shipped</option>
+                                <option value="delivered">Delivered</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-orders-list" id="adminOrdersList">
+                        <!-- Admin orders list will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Users Management -->
+                <div id="adminUsers" class="admin-tab">
+                    <div class="admin-header">
+                        <h3>Users Management</h3>
+                        <div class="users-stats">
+                            <div class="user-stat">
+                                <span class="stat-label">Total Users:</span>
+                                <span class="stat-value" id="adminTotalUsers">0</span>
+                            </div>
+                            <div class="user-stat">
+                                <span class="stat-label">Admins:</span>
+                                <span class="stat-value" id="adminTotalAdmins">0</span>
+                            </div>
+                            <div class="user-stat">
+                                <span class="stat-label">Regular Users:</span>
+                                <span class="stat-value" id="adminTotalRegular">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-users-list" id="adminUsersList">
+                        <!-- Admin users list will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- User Profile Section -->
+        <section id="profile" class="section">
+            <div class="profile-container">
+                <h2>User Profile</h2>
+                
+                <div class="profile-content">
+                    <!-- User Information -->
+                    <div class="profile-info">
+                        <h3><i class="fas fa-user"></i> Account Information</h3>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Name:</label>
+                                <span id="profileName">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Email:</label>
+                                <span id="profileEmail">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Account Type:</label>
+                                <span id="profileType">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Member Since:</label>
+                                <span id="profileMemberSince">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order History -->
+                    <div class="order-history">
+                        <h3><i class="fas fa-history"></i> Order History</h3>
+                        <div class="order-stats">
+                            <div class="stat-card">
+                                <i class="fas fa-shopping-bag"></i>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="totalOrders">0</span>
+                                    <span class="stat-label">Total Orders</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <i class="fas fa-dollar-sign"></i>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="totalSpent">$0.00</span>
+                                    <span class="stat-label">Total Spent</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <i class="fas fa-calendar"></i>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="lastOrderDate">Never</span>
+                                    <span class="stat-label">Last Order</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="orders-list">
+                            <div class="orders-header">
+                                <h4>Recent Orders</h4>
+                                <div class="order-filter">
+                                    <select id="orderStatusFilter" onchange="filterOrders()">
+                                        <option value="all">All Orders</option>
+                                        <option value="confirmed">Confirmed</option>
+                                        <option value="shipped">Shipped</option>
+                                        <option value="delivered">Delivered</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="ordersContainer" class="orders-container">
+                                <!-- Orders will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>ShopX</h3>
+                <p>Your trusted partner for computer accessories</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#" onclick="showSection('home')">Home</a></li>
+                    <li><a href="#" onclick="showSection('products')">Products</a></li>
+                    <li><a href="#" onclick="showSection('categories')">Categories</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <p>Email: info@shopx.com</p>
+                <p>Phone: (233) 123-4567</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 ShopX. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Modal Dialogs -->
+
+    <!-- Add Product Modal -->
+    <div id="addProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>Add New Product</h4>
+                <span class="close" onclick="hideAddProductForm()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <div class="form-group">
+                        <input type="text" id="productName" placeholder="Product Name" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="productDescription" placeholder="Product Description" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="productPrice" placeholder="Price" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <select id="productCategory" required>
+                            <option value="">Select Category</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="url" id="productImage" placeholder="Image URL" required>
+                        <button type="button" class="browse-btn" onclick="browseProductImage()">Browse for Image</button>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="productStock" placeholder="Stock Quantity" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn-primary">Add Product</button>
+                        <button type="button" class="btn-secondary" onclick="hideAddProductForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div id="editProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>Edit Product</h4>
+                <span class="close" onclick="hideEditProductForm()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="editProductFormElement">
+                    <input type="hidden" id="editProductId">
+                    <div class="form-group">
+                        <input type="text" id="editProductName" placeholder="Product Name" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="editProductDescription" placeholder="Product Description" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="editProductPrice" placeholder="Price" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <select id="editProductCategory" required>
+                            <option value="">Select Category</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="url" id="editProductImage" placeholder="Image URL" required>
+                        <button type="button" class="browse-btn" onclick="browseEditProductImage()">Browse for Image</button>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="editProductStock" placeholder="Stock Quantity" required>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="editProductFeatured"> Featured Product
+                        </label>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn-primary">Update Product</button>
+                        <button type="button" class="btn-secondary" onclick="hideEditProductForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div id="addCategoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>Add New Category</h4>
+                <span class="close" onclick="hideAddCategoryForm()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="categoryForm">
+                    <div class="form-group">
+                        <input type="text" id="categoryName" placeholder="Category Name" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="categoryDescription" placeholder="Category Description" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <input type="url" id="categoryImage" placeholder="Category Image URL" required>
+                        <button type="button" class="browse-btn" onclick="browseCategoryImage()">Browse for Image</button>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn-primary">Add Category</button>
+                        <button type="button" class="btn-secondary" onclick="hideAddCategoryForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Category Modal -->
+    <div id="editCategoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>Edit Category</h4>
+                <span class="close" onclick="hideEditCategoryForm()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="editCategoryFormElement">
+                    <input type="hidden" id="editCategoryId">
+                    <div class="form-group">
+                        <input type="text" id="editCategoryName" placeholder="Category Name" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="editCategoryDescription" placeholder="Category Description" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <input type="url" id="editCategoryImage" placeholder="Category Image URL" required>
+                        <button type="button" class="browse-btn" onclick="browseEditCategoryImage()">Browse for Image</button>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn-primary">Update Category</button>
+                        <button type="button" class="btn-secondary" onclick="hideEditCategoryForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
